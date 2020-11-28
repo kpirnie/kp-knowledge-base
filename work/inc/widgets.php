@@ -2,21 +2,24 @@
 // We don't want to allow direct access to this
 defined('ABSPATH') OR die('No direct script access allowed');
 
-trait GYOKB_Widgets {
+trait KP_KB_Widgets {
 	
 	// add in a few custom widgets
-	private function gyokb_add_widgets( ) {
-		register_widget( 'GYOKB_Cat_Widget' );
-		register_widget( 'GYOKB_Tag_Widget' );
-		register_widget( 'GYOKB_Recent_Widget' );
+	private function kp_kb_add_widgets( ) {
+
+		// Register our widgets
+		register_widget( 'KP_KB_Cat_Widget' );
+		register_widget( 'KP_KB_Tag_Widget' );
+		register_widget( 'KP_KB_Recent_Widget' );
 	}
 	
 }
 
 // Build our recent posts widget
-class GYOKB_Recent_Widget extends WP_Widget {
+class KP_KB_Recent_Widget extends WP_Widget {
+
 	function __construct( ) {
-		parent::__construct( 'gyokb_recents_widget',
+		parent::__construct( 'KP_KB_Recent_Widget',
 							'KB Recent Articles',
 							array( 'description' => 'Displays your recent KB Articles.' ) );
 	}
@@ -61,13 +64,13 @@ class GYOKB_Recent_Widget extends WP_Widget {
 		if( $title ) {
 			echo $before_title . $title . $after_title;
 		}
-		$this -> get_kb_recents( $num_posts );
+		$this -> get_kp_kb_recents( $num_posts );
 		echo $after_widget;
 	}
 	
-	function get_kb_recents( $num_posts ) {
-		$_kb_opts = get_option( 'gyokb_option_name' );
-		$_allowed_min_role = ( $_kb_opts['gyokb_allowed_private_role'] ) ?? 'administrator';
+	function get_kp_kb_recents( $num_posts ) {
+		$_kb_opts = get_option( 'kp_kb_option_name' );
+		$_allowed_min_role = ( $_kb_opts['kp_kb_allowed_private_role'] ) ?? 'administrator';
 		
 		// check if logged in, if so can view both private and public posts
 		$_ps = array( 'publish' );
@@ -75,10 +78,10 @@ class GYOKB_Recent_Widget extends WP_Widget {
 			$_ps[] = 'private';
 		}
 		$qry = new WP_Query( array( 
-			'post_type' => 'gyo_kb', 'post_status' => $_ps, 
+			'post_type' => 'kp_kb', 'post_status' => $_ps, 
 			'posts_per_page' => $num_posts, 'orderby' => 
 			'date','order' => 'DESC' ) );
-		$rs = $qry->get_posts( );
+		$rs = $qry -> get_posts( );
 		if( $rs ){
 			echo '<ul>';
 			foreach($rs as $p) {
@@ -91,15 +94,15 @@ class GYOKB_Recent_Widget extends WP_Widget {
 			}
 			echo '</ul>';
 		}
-		wp_reset_query();
+		wp_reset_query( );
 	}
 }
 
 // Build our tag cloud widget
-class GYOKB_Tag_Widget extends WP_Widget {
+class KP_KB_Tag_Widget extends WP_Widget {
 	
 	function __construct( ) {
-		parent::__construct( 'gyokb_tag_widget',
+		parent::__construct( 'KP_KB_Tag_Widget',
 							'KB Tags',
 							array( 'description' => 'Displays your KB Tags Cloud.' ) );
 	}
@@ -128,21 +131,21 @@ class GYOKB_Tag_Widget extends WP_Widget {
 			echo $before_title . $title . $after_title;
 		}
 		echo '<p>';
-		$this -> get_kb_tags( );
+		$this -> get_kp_kb_tags( );
 		echo '</p>';
 		echo $after_widget;
 	}
 	
-	function get_kb_tags( ) {
-		wp_tag_cloud( array( 'taxonomy' => 'kb_tags', 'echo' => true ) );
+	function get_kp_kb_tags( ) {
+		wp_tag_cloud( array( 'taxonomy' => 'kp_kb_tags', 'echo' => true ) );
 	}
 }
 
 // Build our category widget
-class GYOKB_Cat_Widget extends WP_Widget {
+class KP_KB_Cat_Widget extends WP_Widget {
 	
 	function __construct( ) {
-		parent::__construct( 'gyokb_cat_widget',
+		parent::__construct( 'KP_KB_Cat_Widget',
 							'KB Categories',
 							array( 'description' => 'Displays your KB Categories.' ) );
 	}
@@ -184,17 +187,19 @@ class GYOKB_Cat_Widget extends WP_Widget {
 		if( $title ) {
 			echo $before_title . $title . $after_title;
 		}
-		$this -> get_kb_cats( 0, $inst );
+		$this -> get_kp_kb_cats( 0, $inst );
 		echo $after_widget;
 	}
 	
-	function get_kb_cats( $_parent, $inst ) {
+	function get_kp_kb_cats( $_parent, $inst ) {
+
 		// get the settings
 		$hierarchical = filter_var( $inst['hierarchical'], FILTER_VALIDATE_BOOLEAN ) ?? false;
 		$showcount = filter_var( $inst['count'], FILTER_VALIDATE_BOOLEAN ) ?? false;
 		$dropdown = filter_var( $inst['dropdown'], FILTER_VALIDATE_BOOLEAN ) ?? false;
+
 		// we'll also need the set permalink slug from the plugin options
-		$_cat_rewrite = ( empty( get_option( 'gyokb_option_name' )['gyokb_cat_rewrite'] ) ) ? 'category' : get_option( 'gyokb_option_name' )['gyokb_cat_rewrite'];
+		$_cat_rewrite = ( empty( get_option( 'kp_kb_option_name' )['kp_kb_cat_rewrite'] ) ) ? 'category' : get_option( 'kp_kb_option_name' )['kp_kb_cat_rewrite'];
 		if( $dropdown ) {
 			$args = array(
 				'orderby' => 'name',
@@ -206,12 +211,12 @@ class GYOKB_Cat_Widget extends WP_Widget {
 				'hierarchical'       => $hierarchical,
 				'class'              => 'form-control',
 				'depth'              => 0,
-				'taxonomy'           => 'kb_categories',
+				'taxonomy'           => 'kp_kb_categories',
 				'hide_if_empty'      => false, 
 				'parent' => $_parent,
 				'show_option_none' => 'Select Category',
 				'value_field' => 'slug',
-				'walker' => 'GYO_Dropdown_Walker',
+				'walker' => 'KP_KB_Dropdown_Walker',
 			);
 
 			?>
@@ -239,13 +244,13 @@ class GYOKB_Cat_Widget extends WP_Widget {
 				'hierarchical'       => $hierarchical,
 				'class'              => 'form-control',
 				'depth'              => 0,
-				'taxonomy'           => 'kb_categories',
+				'taxonomy'           => 'kp_kb_categories',
 				'hide_if_empty'      => false, 
 				'parent' => $_parent
 			);
 			$terms = get_terms( $args );
 				?>
-				<ul class="gyokb-cats-widget-list">
+				<ul class="kpkb-cats-widget-list">
 					<?php
 						foreach( $terms as $term ) {
 							$term_link = get_term_link( $term );
@@ -273,8 +278,8 @@ class GYOKB_Cat_Widget extends WP_Widget {
 }
 
 // custom walker for the dropdown
-if( ! class_exists( 'GYO_Dropdown_Walker' ) ){
-	class GYO_Dropdown_Walker extends Walker {
+if( ! class_exists( 'KP_KB_Dropdown_Walker' ) ){
+	class KP_KB_Dropdown_Walker extends Walker {
 
 		var $tree_type = 'category';
 		var $db_fields = array ('parent' => 'parent', 'id' => 'term_id');

@@ -1,10 +1,11 @@
 <?php
-// We don't want to allow direct access to this
-defined('ABSPATH') OR die('No direct script access allowed');
 
-trait GYOKB_Shortcodes {
+// We don't want to allow direct access to this
+defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
+
+trait KP_KB_Shortcodes {
 	
-	private function gyokb_add_shortcodes( ) {
+	private function kp_kb_add_shortcodes( ) {
 		
 	}
 	

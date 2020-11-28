@@ -1,22 +1,28 @@
 <?php
-// We don't want to allow direct access to this
-defined('ABSPATH') OR die('No direct script access allowed');
 
-trait GYOKB_Post_Types {
+// We don't want to allow direct access to this
+defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
+
+trait KP_KB_Post_Types {
 	
 	// Create our CPT
-	private function gyokb_add_custom_post_types () {
-		$_kbopt_search = ( get_option( 'gyokb_option_name' )['gyokb_in_search'] ) ?? false;
-		$_kbopt_rewrite = ( get_option( 'gyokb_option_name' )['gyokb_rewrite'] ) ?? 'knowledge-base';
+	private function kp_kb_add_custom_post_types () {
+
+		// get our options
+		$_kbopt_search = ( get_option( 'kp_kb_option_name' )['kp_kb_in_search'] ) ?? false;
+		$_kbopt_rewrite = ( get_option( 'kp_kb_option_name' )['kp_kb_rewrite'] ) ?? 'knowledge-base';
 		
+		// setup our labels
 		$labels = array( 'name' => 'Knowledge Base Articles', 
 						 'singular_name' => 'Article', 
 						 'menu_name' => 'Knowledge Base', 
 						 'add_new_item' => 'Add an Article', );
+
+		// setup the rest of our arguments
 		$args = array( 'label' => 'Knowledge Base Articles', 
 			'labels' => $labels, 
 			'supports' => array( 'title', 'editor', 'page-attributes', ), 
-			'taxonomies' => array( 'kb_categories', 'kb_tags' ), 
+			'taxonomies' => array( 'kp_kb_categories', 'kp_kb_tags' ), 
 			'capability_type' => 'page',
 			'hierarchical' => true, 
 			'public' => true, 
@@ -34,7 +40,11 @@ trait GYOKB_Post_Types {
 			'show_in_rest' => true,
 			'rewrite' => array( 'slug' => $_kbopt_rewrite ),
 			);
-		register_post_type( 'gyo_kb', $args );
+
+		// register the post type
+		register_post_type( 'kp_kb', $args );
+
+		// flush our rewrite rules
 		flush_rewrite_rules( );
 				
 	}

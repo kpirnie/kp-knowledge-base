@@ -1,13 +1,14 @@
 <?php
+
 // We don't want to allow direct access to this
-defined('ABSPATH') OR die('No direct script access allowed');
+defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
 
 // get our options
-$_kb_opts = get_option( 'gyokb_option_name' );
-$_asb = ( $_kb_opts['gyokb_create_sidebar'] && $_kb_opts['gyokb_create_sidebar'] === 'true' ) ? true : false;
-$_show_icon = ( $_kb_opts['gyokb_cat_icons'] && $_kb_opts['gyokb_cat_icons'] === 'true' ) ? true : false;
-$_allowed_min_role = ( $_kb_opts['gyokb_allowed_private_role'] ) ?? 'administrator';
-$_kb_home = ( $_kb_opts['gyokb_rewrite'] ) ?? '/';
+$_kb_opts = get_option( 'kp_kb_option_name' );
+$_asb = ( $_kb_opts['kp_kb_create_sidebar'] && $_kb_opts['kp_kb_create_sidebar'] === 'true' ) ? true : false;
+$_show_icon = ( $_kb_opts['kp_kb_cat_icons'] && $_kb_opts['kp_kb_cat_icons'] === 'true' ) ? true : false;
+$_allowed_min_role = ( $_kb_opts['kp_kb_allowed_private_role'] ) ?? 'administrator';
+$_kb_home = ( $_kb_opts['kp_kb_rewrite'] ) ?? '/';
 
 // get our theme header
 get_header( );
@@ -17,19 +18,32 @@ $cur_cat = ( get_the_category( $post -> ID ) ) ?? 0;
 
 // get our parent categories
 $_cats = get_terms( array( 	
-	'taxonomy' => 'kb_categories', 'parent' => $cur_cat, 
+	'taxonomy' => 'kp_kb_categories', 'parent' => $cur_cat, 
 	'orderby' => 'name', 'order' => 'ASC', ) );
 
 ?>
-<section id="gyokb-single" class="gyokb-single container">
+<section id="kpkb-single" class="kpkb-single container">
+	<div class="row clearfix mb-4">
+		<?php
+
+		// if yoast exists, utilize it's breadcrumbs
+		if ( function_exists( 'yoast_breadcrumb' ) ) {
+			yoast_breadcrumb( '<p id="breadcrumbs">', '</p>' );
+		}
+		?>
+	</div>
 	<div class="row">
 		<div class="<?php echo ( $_asb ) ? 'col-md-8 ' : 'col-md-12 '; ?>">
 			<?php
+
+			// if we have categories
 			if( $_cats ) {
 				?>
 				<div class="row clearfix mb-4">
 					<?php
 						foreach ( $_cats as $_cat ) {
+
+							// get the categories extra data
 							$icon = get_option( 'taxonomy_' . $_cat -> term_id )['cat_icon'];
 							$_link = get_term_link( $_cat -> term_id );
 							?>
@@ -57,20 +71,29 @@ $_cats = get_terms( array(
 				</div>		
 			<?php
 			}
-			while (have_posts()) : the_post();
+
+			// if we have posts, loop them
+			while ( have_posts( ) ) : the_post( );
+
 				?>
-				<h2><?php echo get_the_title(); ?></h2>
-				<?php echo apply_filters('the_content', get_the_content(), 1); ?>
-				<?php
+				<h2><?php echo get_the_title( ); ?></h2>
+				<?php 
+				_e( apply_filters( 'the_content', get_the_content( ), 1 ) );
+
+			// end the loop
 			endwhile;
 			?>
 		</div>
 		<?php
+
+		// if we're allowing the sidebar
 		if( $_asb ) {
 			?>
 			<div class="col-md-4 ">
 				<?php
-					dynamic_sidebar( 'gyo_kb_sidebar' );
+
+					// render the sidebar
+					dynamic_sidebar( 'kp_kb_sidebar' );
 				?>
 			</div>
 			<?php

@@ -1,26 +1,31 @@
 <?php
+
 // We don't want to allow direct access to this
-defined('ABSPATH') OR die('No direct script access allowed');
+defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
 
 // get our options
-$_kb_opts = get_option( 'gyokb_option_name' );
-$_asb = ( $_kb_opts['gyokb_create_sidebar'] && $_kb_opts['gyokb_create_sidebar'] === 'true' ) ? true : false;
-$_show_icon = ( $_kb_opts['gyokb_cat_icons'] && $_kb_opts['gyokb_cat_icons'] === 'true' ) ? true : false;
+$_kb_opts = get_option( 'kp_kb_option_name' );
+$_asb = ( $_kb_opts['kp_kb_create_sidebar'] && $_kb_opts['kp_kb_create_sidebar'] === 'true' ) ? true : false;
+$_show_icon = ( $_kb_opts['kp_kb_cat_icons'] && $_kb_opts['kp_kb_cat_icons'] === 'true' ) ? true : false;
 
 // get our theme header
 get_header( );
 
 // Get the parent categories
-$_cats = get_terms( array( 'taxonomy' => 'kb_categories', 'parent' => 0, 'orderby' => 'name', 'order' => 'ASC', ) );
+$_cats = get_terms( array( 'taxonomy' => 'kp_kb_categories', 'parent' => 0, 'orderby' => 'name', 'order' => 'ASC', ) );
 
 ?>
-<section id="gyokb-single" class="gyokb-single container">
+<section id="kpkb-single" class="kpkb-single container">
 	<div class="row">
 		<div class="<?php echo ( $_asb ) ? 'col-md-8 ' : 'col-md-12 '; ?>">
 			<div class="row clearfix mb-4">
 				<?php
 					foreach ( $_cats as $_cat ) {
+
+						// get the icon
 						$icon = get_option( 'taxonomy_' . $_cat -> term_id )['cat_icon'];
+
+						// get the link
 						$_link = get_term_link( $_cat -> term_id );
 						?>
 						<div class="col-sm-4 mb-4">
@@ -47,11 +52,15 @@ $_cats = get_terms( array( 'taxonomy' => 'kb_categories', 'parent' => 0, 'orderb
 			</div>
 		</div>
 		<?php
+
+		// are we allowing the sidebar?
 		if( $_asb ) {
 			?>
 			<div class="col-md-4 ">
 				<?php
-					dynamic_sidebar( 'gyo_kb_sidebar' );
+
+					// get our sidebar
+					dynamic_sidebar( 'kp_kb_sidebar' );
 				?>
 			</div>
 			<?php
